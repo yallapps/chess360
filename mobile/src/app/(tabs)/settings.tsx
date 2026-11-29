@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { ChessBoard } from '@/features/board/ChessBoard';
 import { PIECE_SETS } from '@/features/board/pieces/Piece';
@@ -14,6 +14,9 @@ import { Segmented } from '@/ui/components/Segmented';
 import { Card, Screen, SectionHeader } from '@/ui/components/Surface';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { BOARD_THEMES, radius, spacing } from '@/ui/theme/tokens';
+
+// GPLv3: users must be able to obtain the corresponding source code.
+const SOURCE_URL = 'https://github.com/yallapps/chess360';
 
 const PREVIEW_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
 
@@ -133,6 +136,15 @@ export default function Settings() {
         <AppText variant="caption" color="textMuted">
           {st.credits}
         </AppText>
+        <AppText variant="caption" color="textMuted">
+          {st.license}
+        </AppText>
+        <Button
+          label={st.sourceCode}
+          icon="share"
+          variant="secondary"
+          onPress={() => Linking.openURL(SOURCE_URL).catch((e: unknown) => console.warn('[settings]', e))}
+        />
       </Card>
 
       <Dialog

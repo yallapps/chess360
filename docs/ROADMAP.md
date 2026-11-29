@@ -58,7 +58,7 @@ online play. No network calls are made by the app.
    (same engine as Android System WebView) but not yet on a physical Android device or on iOS
    (WKWebView, iOS 16+ required by the WASM build). First action: `npx expo run:android` / `run:ios`,
    play a game, run an analysis, background/foreground the app during a timed game.
-2. **Licensing decision required before any store release** — Stockfish is GPLv3 (docs/LICENSING.md).
+2. ~~**Licensing decision**~~ — decided 2026-11-29: GPL-3.0-or-later (docs/LICENSING.md).
 3. Difficulty levels are not calibrated against human ratings. Plan: self-play matches between levels and
    against rated engines (e.g. cutechess-cli) to publish honest strength estimates.
 4. Engine draw-offer policy is heuristic (accepts when its own eval ≤ −1.5 or level after move 30).

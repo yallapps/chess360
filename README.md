@@ -1,6 +1,6 @@
 # Chess360
 
-Premium chess app for Android and iOS (React Native + Expo), with a planned .NET 10 backend for online play.
+Free and open-source chess app for Android and iOS (React Native + Expo), with a planned .NET 10 backend for online play.
 
 **Current milestone (M1): offline chess against Stockfish** — complete rules, 8 difficulty levels, clocks,
 move history, persistence, game review with on-device engine analysis.
@@ -11,7 +11,7 @@ move history, persistence, game review with on-device engine analysis.
 | [`docs/ETAT_AVANCEMENT.md`](docs/ETAT_AVANCEMENT.md) | État d'avancement et guide de reprise (FR) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | MVP scope, phased roadmap and current status |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture, decisions (ADRs), planned backend and multiplayer design |
-| [`docs/LICENSING.md`](docs/LICENSING.md) | Dependency audit and licensing risks (**read before any store release**) |
+| [`docs/LICENSING.md`](docs/LICENSING.md) | Licence decision (GPL-3.0-or-later) and dependency audit |
 
 `backend/` does not exist yet: it is Phase 6 and intentionally not started before the offline game is stable.
 
@@ -49,3 +49,9 @@ npm run build:engine
 ```
 
 Re-run it only when updating the engine (see docs/LICENSING.md for the update procedure).
+
+## Licence
+
+Chess360 is free software, released under the **GNU General Public License v3.0 or later** — see [`LICENSE`](LICENSE).
+It bundles [Stockfish](https://stockfishchess.org) (GPLv3); third-party licences are listed in
+[`docs/LICENSING.md`](docs/LICENSING.md).

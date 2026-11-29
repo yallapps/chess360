@@ -157,6 +157,9 @@ const en = {
     about: 'About',
     credits:
       'Engine: Stockfish 19 (Stockfish.js lite build), licensed under the GNU GPL v3. Classic pieces by Colin M.L. Burnett (BSD). Chess rules by chess.js (BSD-2-Clause).',
+    license:
+      'Chess360 is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or later. It comes with no warranty.',
+    sourceCode: 'Source code',
     confirmTitle: 'Delete all saved games?',
     confirmMessage: 'This cannot be undone. Your statistics will be reset.',
     delete: 'Delete',

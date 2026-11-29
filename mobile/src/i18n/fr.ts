@@ -159,6 +159,9 @@ const fr: Messages = {
     about: 'À propos',
     credits:
       'Moteur : Stockfish 19 (version Stockfish.js lite), sous licence GNU GPL v3. Pièces classiques de Colin M.L. Burnett (BSD). Règles du jeu par chess.js (BSD-2-Clause).',
+    license:
+      'Chess360 est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la licence publique générale GNU, version 3 ou ultérieure. Il est fourni sans aucune garantie.',
+    sourceCode: 'Code source',
     confirmTitle: 'Supprimer toutes les parties ?',
     confirmMessage: 'Cette action est irréversible. Vos statistiques seront remises à zéro.',
     delete: 'Supprimer',

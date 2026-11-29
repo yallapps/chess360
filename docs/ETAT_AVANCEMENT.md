@@ -183,9 +183,9 @@ npx eas-cli@latest build --profile development --platform android
 1. **Test natif** — lancer `npx expo run:android` puis `run:ios` : jouer une partie, lancer une analyse,
    passer l'app en arrière-plan pendant une partie chronométrée. Point de risque principal : chargement du
    WASM dans le WebView (interception de `fetch` dans le worker).
-2. **Licence GPLv3 de Stockfish** — à trancher avant toute publication (options dans `LICENSING.md` :
-   ouvrir le code sous GPLv3, retirer Stockfish du binaire, ou composant téléchargé séparément).
-   En attendant : pas de diffusion au-delà des tests internes.
+2. ~~**Licence GPLv3 de Stockfish**~~ — ✅ tranché le 2026-11-29 : Chess360 passe en **GPL-3.0-or-later** (`LICENSE`,
+   mention + lien vers le code source dans Réglages → À propos). Le dépôt doit être public avant toute diffusion
+   d'un binaire. Reste à vérifier : compatibilité App Store (voir `LICENSING.md`).
 3. ~~**Dépôt git**~~ — ✅ fait : dépôt unique à la racine (branche `chore/monorepo-m1`, pas encore fusionnée dans `master`).
 4. **Calibrage des niveaux** — matchs auto (cutechess-cli) pour publier des estimations de force honnêtes.
 5. ~~**i18n**~~ — ✅ fait le 2026-11-29 : anglais + français (`src/i18n/`, catalogues typés, `useT()`), langue
