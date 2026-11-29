@@ -10,5 +10,10 @@ jest.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
 
+jest.mock('expo-audio', () => ({
+  createAudioPlayer: jest.fn(() => ({ play: jest.fn(), seekTo: jest.fn(() => Promise.resolve()), remove: jest.fn() })),
+  setAudioModeAsync: jest.fn(() => Promise.resolve()),
+}));
+
 // Tests assert English labels regardless of the machine's locale.
 require('@/state/settingsStore').useSettings.setState({ language: 'en' });

@@ -117,6 +117,7 @@ export default function Settings() {
         {toggle(st.coordinates, s.showCoordinates, (showCoordinates) => s.set({ showCoordinates }))}
         {toggle(st.legalMoves, s.showLegalMoves, (showLegalMoves) => s.set({ showLegalMoves }))}
         {toggle(st.animations, s.animations, (animations) => s.set({ animations }))}
+        {toggle(st.sounds, s.sounds, (sounds) => s.set({ sounds }), st.soundsHint)}
         {toggle(st.haptics, s.haptics, (haptics) => s.set({ haptics }), st.hapticsHint)}
       </Card>
 

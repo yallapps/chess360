@@ -147,6 +147,8 @@ const en = {
     coordinates: 'Coordinates',
     legalMoves: 'Legal move hints',
     animations: 'Piece animations',
+    sounds: 'Sound effects',
+    soundsHint: 'Follows the silent switch',
     haptics: 'Haptic feedback',
     hapticsHint: 'On supported devices',
     data: 'Data',

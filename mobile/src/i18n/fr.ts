@@ -149,6 +149,8 @@ const fr: Messages = {
     coordinates: 'Coordonnées',
     legalMoves: 'Afficher les coups légaux',
     animations: 'Animation des pièces',
+    sounds: 'Effets sonores',
+    soundsHint: 'Respecte le mode silencieux',
     haptics: 'Retour haptique',
     hapticsHint: 'Sur les appareils compatibles',
     data: 'Données',

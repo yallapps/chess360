@@ -27,6 +27,7 @@ export interface SettingsState {
   pieceSet: PieceSetId;
   showCoordinates: boolean;
   showLegalMoves: boolean;
+  sounds: boolean;
   haptics: boolean;
   animations: boolean;
   lastGame: GamePreferences;
@@ -45,6 +46,7 @@ export const useSettings = create<SettingsState>()(
       pieceSet: 'classic',
       showCoordinates: true,
       showLegalMoves: true,
+      sounds: true,
       haptics: true,
       animations: true,
       lastGame: { level: 3, colorChoice: 'w', timeControlId: null, thinking: 'normal', allowTakebacks: true },

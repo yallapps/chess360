@@ -186,13 +186,14 @@ npx eas-cli@latest build --profile development --platform android
 2. **Licence GPLv3 de Stockfish** — à trancher avant toute publication (options dans `LICENSING.md` :
    ouvrir le code sous GPLv3, retirer Stockfish du binaire, ou composant téléchargé séparément).
    En attendant : pas de diffusion au-delà des tests internes.
-3. **Dépôt git** — `create-expo-app` a créé `.git` dans `mobile/` (un commit initial). Le déplacer à la
-   racine avant d'ajouter `backend/`. Aucun commit n'a été fait depuis.
+3. ~~**Dépôt git**~~ — ✅ fait : dépôt unique à la racine (branche `chore/monorepo-m1`, pas encore fusionnée dans `master`).
 4. **Calibrage des niveaux** — matchs auto (cutechess-cli) pour publier des estimations de force honnêtes.
 5. ~~**i18n**~~ — ✅ fait le 2026-11-29 : anglais + français (`src/i18n/`, catalogues typés, `useT()`), langue
    système détectée via `Intl` ou choisie dans Réglages. Restent en anglais : messages d'erreur de chess.js
    (FEN/PGN invalide) et en-têtes PGN (format de données).
-6. **Sons** — non implémentés (`expo-audio` + sons sous licence).
+6. ~~**Sons**~~ — ✅ fait le 2026-11-29 : `expo-audio` (sans permission micro ni lecture en arrière-plan), 5 sons
+   synthétisés par `scripts/generate-sounds.mjs` (aucune licence tierce), réglage « Effets sonores », respect
+   du mode silencieux. Nécessite une recompilation de l'APK (module natif).
 7. **Phase 5** — base de puzzles (base Lichess, CC0) vérifiée avec Stockfish ; contenu des leçons.
 8. **Phase 6** — backend .NET 10 (Clean Architecture, PostgreSQL, JWT, SignalR) : plan dans `ARCHITECTURE.md` §3.
    Choisir une bibliothèque de règles côté serveur (licence et maintenance à vérifier).

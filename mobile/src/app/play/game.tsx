@@ -22,6 +22,7 @@ import { Dialog } from '@/ui/components/Dialog';
 import { ScreenHeader } from '@/ui/components/ScreenHeader';
 import { Screen } from '@/ui/components/Surface';
 import { haptic } from '@/ui/haptics';
+import { playSound, releaseSounds } from '@/ui/sounds';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { radius, spacing } from '@/ui/theme/tokens';
 
@@ -59,21 +60,29 @@ export default function GameScreen() {
     return () => sub.remove();
   }, []);
 
-  // Haptic feedback for every new move (human or engine) and game end.
+  // Free the native audio players when leaving the game screen.
+  useEffect(() => releaseSounds, []);
+
+  // Sound + haptic feedback for every new move (human or engine) and game end.
   const moveCount = game?.moves.length ?? 0;
   const prevCount = useRef(moveCount);
   useEffect(() => {
     if (!game) return;
     if (moveCount > prevCount.current) {
       const last = game.moves[moveCount - 1]!;
-      haptic(game.outcome ? 'gameEnd' : last.san.includes('+') ? 'check' : last.captured ? 'capture' : 'move');
+      const kind = game.outcome ? 'gameEnd' : last.san.includes('+') ? 'check' : last.captured ? 'capture' : 'move';
+      haptic(kind);
+      playSound(kind);
       setNotice(null);
     }
     prevCount.current = moveCount;
   }, [moveCount, game]);
 
   const onMove = useCallback((input: MoveInput) => {
-    if (!useGame.getState().move(input)) haptic('error');
+    if (!useGame.getState().move(input)) {
+      haptic('error');
+      playSound('error');
+    }
   }, []);
 
   const material = useMemo(() => summarizeMaterial(game?.moves ?? []), [game?.moves]);
