@@ -1,6 +1,6 @@
 # Chess360 — état d'avancement et guide de reprise
 
-_Dernière mise à jour : 2026-10-29_
+_Dernière mise à jour : 2026-11-29_
 
 Ce document résume tout ce qui a été fait jusqu'ici et explique comment reprendre le développement.
 Les documents de référence détaillés (en anglais) restent :
@@ -189,7 +189,9 @@ npx eas-cli@latest build --profile development --platform android
 3. **Dépôt git** — `create-expo-app` a créé `.git` dans `mobile/` (un commit initial). Le déplacer à la
    racine avant d'ajouter `backend/`. Aucun commit n'a été fait depuis.
 4. **Calibrage des niveaux** — matchs auto (cutechess-cli) pour publier des estimations de force honnêtes.
-5. **i18n** — tous les textes sont en anglais ; ajouter le français avant le lancement.
+5. ~~**i18n**~~ — ✅ fait le 2026-11-29 : anglais + français (`src/i18n/`, catalogues typés, `useT()`), langue
+   système détectée via `Intl` ou choisie dans Réglages. Restent en anglais : messages d'erreur de chess.js
+   (FEN/PGN invalide) et en-têtes PGN (format de données).
 6. **Sons** — non implémentés (`expo-audio` + sons sous licence).
 7. **Phase 5** — base de puzzles (base Lichess, CC0) vérifiée avec Stockfish ; contenu des leçons.
 8. **Phase 6** — backend .NET 10 (Clean Architecture, PostgreSQL, JWT, SignalR) : plan dans `ARCHITECTURE.md` §3.

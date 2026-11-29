@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { getLevel } from '@/engine/difficulty';
-import { describeReason } from '@/features/game/describe';
+import { getMessages, useLocale, useT } from '@/i18n';
+import { describeReason, levelName } from '@/features/game/describe';
 import { archiveFromPgn, playerResult, useHistory, type ArchivedGame } from '@/state/historyStore';
 import { makeId } from '@/state/storage';
 import { AppText } from '@/ui/components/AppText';
@@ -15,16 +15,19 @@ import { useTheme } from '@/ui/theme/ThemeProvider';
 import { radius, spacing } from '@/ui/theme/tokens';
 
 function rowTitle(g: ArchivedGame): string {
-  if (g.source === 'imported') return `Imported · ${g.result}`;
-  if (g.mode === 'local') return `Pass & play · ${g.result}`;
+  const t = getMessages();
+  if (g.source === 'imported') return t.history.importedRow(g.result);
+  if (g.mode === 'local') return `${t.common.passAndPlay} · ${g.result}`;
   const r = playerResult(g);
-  return `vs ${getLevel(g.level).name} · ${r === 'win' ? 'Won' : r === 'loss' ? 'Lost' : 'Draw'}`;
+  return `${t.common.vsLevel(levelName(g.level))} · ${r === 'win' ? t.common.won : r === 'loss' ? t.common.lost : t.common.draw}`;
 }
 
 export default function GameHistory() {
   const games = useHistory((s) => s.games);
   const add = useHistory((s) => s.add);
   const { colors } = useTheme();
+  const t = useT();
+  const locale = useLocale();
   const [importing, setImporting] = useState(false);
   const [pgn, setPgn] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -45,16 +48,16 @@ export default function GameHistory() {
   return (
     <Screen edges={['top', 'bottom']}>
       <ScreenHeader
-        title="Game history"
-        subtitle={`${games.length} games`}
-        right={<Button label="Import PGN" variant="ghost" compact onPress={() => setImporting(true)} />}
+        title={t.history.title}
+        subtitle={t.common.games(games.length)}
+        right={<Button label={t.history.importPgn} variant="ghost" compact onPress={() => setImporting(true)} />}
       />
       {games.length === 0 ? (
         <StateView
           icon="history"
-          title="No games yet"
-          message="Finished games are saved on this device so you can replay and analyze them."
-          action={<Button label="Play a game" icon="play" onPress={() => router.replace('/play/setup')} />}
+          title={t.history.empty}
+          message={t.history.emptyHint}
+          action={<Button label={t.history.play} icon="play" onPress={() => router.replace('/play/setup')} />}
         />
       ) : (
         <Card>
@@ -63,7 +66,7 @@ export default function GameHistory() {
               key={g.id}
               icon={g.source === 'imported' ? 'share' : g.mode === 'computer' ? 'cpu' : 'users'}
               title={rowTitle(g)}
-              subtitle={`${new Date(g.endedAt).toLocaleDateString()} · ${g.reason === 'unknown' ? '' : `${describeReason(g.reason)} · `}${Math.ceil(g.moves.length / 2)} moves`}
+              subtitle={`${new Date(g.endedAt).toLocaleDateString(locale)} · ${g.reason === 'unknown' ? '' : `${describeReason(g.reason)} · `}${t.common.moves(Math.ceil(g.moves.length / 2))}`}
               onPress={() => router.push(`/games/${g.id}`)}
             />
           ))}
@@ -72,13 +75,13 @@ export default function GameHistory() {
 
       <Dialog
         visible={importing}
-        title="Import PGN"
-        message="Paste a game in PGN format to replay and analyze it."
+        title={t.history.importPgn}
+        message={t.history.importHint}
         onDismiss={() => setImporting(false)}
         actions={
           <>
-            <Button label="Import" onPress={doImport} disabled={!pgn.trim()} />
-            <Button label="Cancel" variant="ghost" onPress={() => setImporting(false)} />
+            <Button label={t.history.import} onPress={doImport} disabled={!pgn.trim()} />
+            <Button label={t.common.cancel} variant="ghost" onPress={() => setImporting(false)} />
           </>
         }
       >
@@ -94,7 +97,7 @@ export default function GameHistory() {
             autoCorrect={false}
             placeholder={'[Event "?"]\n\n1. e4 e5 2. Nf3 ...'}
             placeholderTextColor={colors.textFaint}
-            accessibilityLabel="PGN text"
+            accessibilityLabel={t.history.pgnLabel}
             style={[styles.input, { color: colors.text, borderColor: error ? colors.danger : colors.border, backgroundColor: colors.background }]}
           />
           {error ? (

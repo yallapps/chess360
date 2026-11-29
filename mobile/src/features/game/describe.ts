@@ -1,29 +1,44 @@
-import type { DrawClaim, GameOutcome, TerminationReason } from '@/domain/chess/types';
-
-const REASONS: Record<TerminationReason, string> = {
-  checkmate: 'by checkmate',
-  stalemate: 'by stalemate',
-  'insufficient-material': 'by insufficient material',
-  'fivefold-repetition': 'by fivefold repetition',
-  'seventy-five-move-rule': 'by the 75-move rule',
-  'threefold-repetition': 'by threefold repetition',
-  'fifty-move-rule': 'by the 50-move rule',
-  'draw-agreement': 'by agreement',
-  resignation: 'by resignation',
-  timeout: 'on time',
-  'timeout-vs-insufficient-material': 'timeout vs insufficient material',
-  unknown: '(imported game)',
-};
+import type { Color, DrawClaim, GameOutcome, TerminationReason } from '@/domain/chess/types';
+import { getLevel } from '@/engine/difficulty';
+import { getMessages } from '@/i18n';
 
 export function describeReason(reason: TerminationReason): string {
-  return REASONS[reason];
+  return getMessages().reasons[reason];
 }
 
 export function describeOutcome(outcome: GameOutcome): string {
-  const who = outcome.winner === 'w' ? 'White wins' : outcome.winner === 'b' ? 'Black wins' : 'Draw';
+  const o = getMessages().outcome;
+  const who = outcome.winner === 'w' ? o.whiteWins : outcome.winner === 'b' ? o.blackWins : o.draw;
   return `${who} ${describeReason(outcome.reason)}`;
 }
 
 export function describeClaim(claim: DrawClaim): string {
-  return claim === 'threefold-repetition' ? 'Threefold repetition' : '50-move rule';
+  return getMessages().claims[claim];
+}
+
+export function colorName(color: Color): string {
+  const c = getMessages().common;
+  return color === 'w' ? c.white : c.black;
+}
+
+/** Localized name of a difficulty level. */
+export function levelName(id: number): string {
+  const level = getLevel(id);
+  return getMessages().levels[level.id]?.name ?? level.name;
+}
+
+export function levelDescription(id: number): string {
+  const level = getLevel(id);
+  return getMessages().levels[level.id]?.description ?? level.description;
+}
+
+/**
+ * Time-control labels are persisted with each game ("Untimed", "Imported",
+ * "5 min", PGN TimeControl…); only the two words are translated at display time.
+ */
+export function displayTimeControl(label: string): string {
+  const c = getMessages().common;
+  if (label === 'Untimed') return c.untimed;
+  if (label === 'Imported') return c.imported;
+  return label;
 }

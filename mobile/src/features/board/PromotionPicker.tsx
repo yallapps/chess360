@@ -4,6 +4,7 @@ import type { Color, PromotionPiece } from '@/domain/chess/types';
 import type { PieceSetId } from '@/state/settingsStore';
 import { Icon } from '@/ui/components/Icon';
 import { useTheme } from '@/ui/theme/ThemeProvider';
+import { useT } from '@/i18n';
 import { Piece, pieceName } from './pieces/Piece';
 
 const CHOICES: PromotionPiece[] = ['q', 'n', 'r', 'b'];
@@ -21,6 +22,7 @@ interface Props {
 
 export function PromotionPicker({ color, pieceSet, cell, column, fromTop, onPick, onCancel }: Props) {
   const { colors } = useTheme();
+  const t = useT();
   const items = fromTop ? CHOICES : [...CHOICES].reverse();
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
@@ -28,7 +30,7 @@ export function PromotionPicker({ color, pieceSet, cell, column, fromTop, onPick
         style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
         onPress={onCancel}
         accessibilityRole="button"
-        accessibilityLabel="Cancel promotion"
+        accessibilityLabel={t.board.cancelPromotion}
       />
       <View
         style={[
@@ -42,7 +44,7 @@ export function PromotionPicker({ color, pieceSet, cell, column, fromTop, onPick
             key={p}
             onPress={() => onPick(p)}
             accessibilityRole="button"
-            accessibilityLabel={`Promote to ${pieceName(color, p)}`}
+            accessibilityLabel={t.board.promoteTo(pieceName(color, p))}
             style={({ pressed }) => [{ width: cell, height: cell }, pressed && { backgroundColor: colors.surfaceRaised }]}
           >
             <Piece color={color} type={p} size={cell} set={pieceSet} />
@@ -51,7 +53,7 @@ export function PromotionPicker({ color, pieceSet, cell, column, fromTop, onPick
         <Pressable
           onPress={onCancel}
           accessibilityRole="button"
-          accessibilityLabel="Cancel promotion"
+          accessibilityLabel={t.board.cancelPromotion}
           style={[styles.cancel, { height: cell * 0.6 }]}
         >
           <Icon name="close" color={colors.textMuted} size={18} />

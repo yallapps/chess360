@@ -9,3 +9,6 @@ jest.mock('expo-haptics', () => ({
   ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
+
+// Tests assert English labels regardless of the machine's locale.
+require('@/state/settingsStore').useSettings.setState({ language: 'en' });

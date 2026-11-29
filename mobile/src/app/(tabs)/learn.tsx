@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { AppText } from '@/ui/components/AppText';
 import { Icon, type IconName } from '@/ui/components/Icon';
 import { Badge, Card, Screen } from '@/ui/components/Surface';
@@ -11,23 +12,24 @@ import { radius, spacing } from '@/ui/theme/tokens';
  * This screen is an explicit placeholder: nothing here pretends to work.
  */
 export default function Learn() {
+  const t = useT();
   return (
     <Screen>
       <AppText variant="title" accessibilityRole="header" style={styles.title}>
-        Learn
+        {t.learn.title}
       </AppText>
       <Placeholder
         icon="puzzle"
-        title="Daily puzzles"
-        body="A new tactical puzzle every day, verified by Stockfish, with hints and streaks."
+        title={t.learn.puzzles}
+        body={t.learn.puzzlesBody}
       />
       <Placeholder
         icon="book"
-        title="Chess lessons"
-        body="Structured lessons from piece movement to endgame technique, with interactive exercises."
+        title={t.learn.lessons}
+        body={t.learn.lessonsBody}
       />
       <AppText variant="caption" color="textMuted" align="center">
-        Meanwhile, the review screen of any finished game can analyze your mistakes.
+        {t.learn.meanwhile}
       </AppText>
     </Screen>
   );
@@ -35,6 +37,7 @@ export default function Learn() {
 
 function Placeholder({ icon, title, body }: { icon: IconName; title: string; body: string }) {
   const { colors } = useTheme();
+  const t = useT();
   return (
     <Card>
       <View style={styles.row}>
@@ -43,7 +46,7 @@ function Placeholder({ icon, title, body }: { icon: IconName; title: string; bod
         </View>
         <View style={styles.flex}>
           <AppText variant="heading">{title}</AppText>
-          <Badge label="Coming soon" tone="warning" />
+          <Badge label={t.common.comingSoon} tone="warning" />
         </View>
       </View>
       <AppText color="textMuted">{body}</AppText>

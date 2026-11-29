@@ -26,6 +26,7 @@ import {
   trackPieces,
   type TrackedPiece,
 } from './boardModel';
+import { useT } from '@/i18n';
 import { Piece, pieceName } from './pieces/Piece';
 import { PromotionPicker } from './PromotionPicker';
 
@@ -53,6 +54,7 @@ export const ChessBoard = memo(function ChessBoard(props: ChessBoardProps) {
   const { fen, size, orientation, movableColors, onMove, lastMove, checkSquare, pieceSet, showCoordinates, showLegalMoves, animate } =
     props;
   const { board: theme } = useTheme();
+  const t = useT();
   const cell = size / 8;
 
   const [selected, setSelected] = useState<Square | null>(null);
@@ -218,7 +220,7 @@ export const ChessBoard = memo(function ChessBoard(props: ChessBoardProps) {
   return (
     <View
       style={[styles.board, { width: size, height: size }]}
-      accessibilityLabel={`Chess board, ${turn === 'w' ? 'white' : 'black'} to move`}
+      accessibilityLabel={t.board.label(turn)}
       {...(interactive && !screenReader ? responder.panHandlers : {})}
     >
       {/* Squares, highlights and coordinates */}
@@ -308,8 +310,8 @@ export const ChessBoard = memo(function ChessBoard(props: ChessBoardProps) {
           {squares.map((sq) => {
             const { col, row } = squareToCell(sq, orientation);
             const p = pieceOn(sq);
-            const label = `${sq}${p ? `, ${pieceName(p.color, p.type)}` : ''}${sq === selected ? ', selected' : ''}${
-              targetSet.has(sq) ? ', legal move' : ''
+            const label = `${sq}${p ? `, ${pieceName(p.color, p.type)}` : ''}${sq === selected ? `, ${t.board.selected}` : ''}${
+              targetSet.has(sq) ? `, ${t.board.legalTarget}` : ''
             }`;
             return (
               <Pressable

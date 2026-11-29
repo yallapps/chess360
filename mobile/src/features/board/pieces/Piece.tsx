@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { SvgXml } from 'react-native-svg';
 
 import type { Color, PieceSymbol } from '@/domain/chess/types';
+import { getMessages } from '@/i18n';
 import type { PieceSetId } from '@/state/settingsStore';
 import { classicSet } from './classicSet';
 import { neoSet } from './neoSet';
@@ -12,10 +13,9 @@ export const PIECE_SETS: Record<PieceSetId, { name: string; svgs: PieceSvgSet }>
   neo: { name: 'Neo', svgs: neoSet },
 };
 
-const NAMES: Record<PieceSymbol, string> = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
-
 export function pieceName(color: Color, type: PieceSymbol): string {
-  return `${color === 'w' ? 'white' : 'black'} ${NAMES[type]}`;
+  const p = getMessages().pieces;
+  return p.pieceName(color, p.names[type]);
 }
 
 interface PieceProps {

@@ -6,10 +6,10 @@ import { summarizeMaterial } from '@/domain/chess/material';
 import { findKing, opposite } from '@/domain/chess/rules';
 import type { Color, MoveInput } from '@/domain/chess/types';
 import { canTakeBack, currentFen, isHumanTurn } from '@/domain/game/gameState';
-import { getLevel } from '@/engine/difficulty';
+import { useT } from '@/i18n';
 import { ChessBoard } from '@/features/board/ChessBoard';
 import { useBoardSize } from '@/features/board/useBoardSize';
-import { describeClaim } from '@/features/game/describe';
+import { colorName, describeClaim, displayTimeControl, levelName } from '@/features/game/describe';
 import { MoveList } from '@/features/game/MoveList';
 import { PlayerBar } from '@/features/game/PlayerBar';
 import { ResultDialog } from '@/features/game/ResultDialog';
@@ -32,6 +32,8 @@ export default function GameScreen() {
   const actions = useGame.getState();
   const settings = useSettings();
   const { colors } = useTheme();
+  const t = useT();
+  const g = t.game;
   const boardSize = useBoardSize();
   const opponent = useComputerOpponent(game);
 
@@ -83,15 +85,15 @@ export default function GameScreen() {
   const isComputer = config.mode === 'computer';
   const baseOrientation: Color = isComputer ? config.playerColor : 'w';
   const orientation = flipped ? opposite(baseOrientation) : baseOrientation;
-  const level = getLevel(config.level);
+  const level = levelName(config.level);
   const last = game.moves[game.moves.length - 1];
   const humanTurn = isHumanTurn(game);
   const movable: Color[] = outcome || !humanTurn ? [] : isComputer ? [config.playerColor] : [status.turn];
 
   const playerLabel = (color: Color) => {
-    if (!isComputer) return { name: color === 'w' ? 'White' : 'Black', subtitle: undefined, icon: 'user' as const };
+    if (!isComputer) return { name: colorName(color), subtitle: undefined, icon: 'user' as const };
     if (color === config.playerColor) return { name: settings.playerName, subtitle: undefined, icon: 'user' as const };
-    return { name: 'Stockfish', subtitle: level.name, icon: 'cpu' as const };
+    return { name: t.common.stockfish, subtitle: level, icon: 'cpu' as const };
   };
 
   const bar = (color: Color) => {
@@ -122,38 +124,38 @@ export default function GameScreen() {
       return;
     }
     if (opponent.respondToDrawOffer()) actions.agreeDraw();
-    else setNotice('Stockfish declines the draw offer.');
+    else setNotice(g.declines);
   };
 
   const statusText = outcome
-    ? 'Game over'
+    ? g.over
     : status.inCheck
-      ? 'Check!'
+      ? g.check
       : isComputer
         ? humanTurn
-          ? 'Your move'
-          : 'Stockfish is thinking'
-        : `${status.turn === 'w' ? 'White' : 'Black'} to move`;
+          ? g.yourMove
+          : g.thinking
+        : g.toMove(colorName(status.turn));
 
   return (
     <Screen scroll={false} edges={['top', 'bottom']} contentStyle={styles.content}>
       <ScreenHeader
-        title={isComputer ? `vs Stockfish · ${level.name}` : 'Pass & play'}
-        subtitle={config.timeControlLabel}
+        title={isComputer ? t.common.vsStockfish(level) : t.common.passAndPlay}
+        subtitle={displayTimeControl(config.timeControlLabel)}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       />
 
       {opponent.error ? (
         <View style={[styles.banner, { borderColor: colors.danger, backgroundColor: colors.surface }]} accessibilityRole="alert">
           <AppText variant="caption" style={styles.flex}>
-            The engine stopped responding. {opponent.error.message}
+            {g.engineStopped} {opponent.error.message}
           </AppText>
-          <Button label="Restart engine" compact variant="secondary" onPress={opponent.retry} />
+          <Button label={g.restartEngine} compact variant="secondary" onPress={opponent.retry} />
         </View>
       ) : isComputer && opponent.engineStatus === 'starting' && !humanTurn ? (
         <View style={[styles.banner, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           <AppText variant="caption" color="textMuted">
-            Starting engine…
+            {g.startingEngine}
           </AppText>
         </View>
       ) : null}
@@ -197,64 +199,64 @@ export default function GameScreen() {
 
       {outcome ? (
         <View style={styles.endActions}>
-          <Button label="Review" icon="search" variant="secondary" style={styles.flex} onPress={() => router.push(`/games/${game.id}`)} />
-          <Button label="New game" icon="play" style={styles.flex} onPress={() => router.replace('/play/setup')} />
+          <Button label={g.review} icon="search" variant="secondary" style={styles.flex} onPress={() => router.push(`/games/${game.id}`)} />
+          <Button label={t.common.newGame} icon="play" style={styles.flex} onPress={() => router.replace('/play/setup')} />
         </View>
       ) : (
         <View style={styles.controls}>
-          <IconButton icon="undo" label="Takeback" onPress={actions.takeBack} disabled={!canTakeBack(game)} />
-          <IconButton icon="flip" label="Flip" onPress={() => setFlipped((f) => !f)} />
+          <IconButton icon="undo" label={g.takeback} onPress={actions.takeBack} disabled={!canTakeBack(game)} />
+          <IconButton icon="flip" label={t.common.flip} onPress={() => setFlipped((f) => !f)} />
           <IconButton
             icon="handshake"
-            label={status.claimableDraw ? 'Claim draw' : 'Draw'}
+            label={status.claimableDraw ? g.claimDraw : g.drawShort}
             onPress={offerDraw}
             disabled={game.moves.length < 2}
             active={!!status.claimableDraw}
           />
-          <IconButton icon="flag" label="Resign" onPress={() => setDialog('resign')} disabled={game.moves.length < 1} />
+          <IconButton icon="flag" label={g.resign} onPress={() => setDialog('resign')} disabled={game.moves.length < 1} />
         </View>
       )}
 
       {status.claimableDraw && !outcome ? (
         <AppText variant="caption" color="textMuted" align="center">
-          {describeClaim(status.claimableDraw)}: you may claim a draw.
+          {g.claimable(describeClaim(status.claimableDraw))}
         </AppText>
       ) : null}
 
       <Dialog
         visible={dialog === 'resign'}
-        title="Resign this game?"
-        message={isComputer ? 'Stockfish will be awarded the win.' : `${status.turn === 'w' ? 'White' : 'Black'} resigns.`}
+        title={g.resignTitle}
+        message={isComputer ? g.resignVsEngine : g.resigns(colorName(status.turn))}
         onDismiss={() => setDialog(null)}
         actions={
           <>
             <Button
-              label="Resign"
+              label={g.resign}
               variant="danger"
               onPress={() => {
                 setDialog(null);
                 actions.resign();
               }}
             />
-            <Button label="Keep playing" variant="ghost" onPress={() => setDialog(null)} />
+            <Button label={g.keepPlaying} variant="ghost" onPress={() => setDialog(null)} />
           </>
         }
       />
       <Dialog
         visible={dialog === 'draw-local'}
-        title="Draw offered"
-        message={`${status.turn === 'w' ? 'White' : 'Black'} offers a draw. Does the opponent accept?`}
+        title={g.drawOffered}
+        message={g.drawOfferMessage(colorName(status.turn))}
         onDismiss={() => setDialog(null)}
         actions={
           <>
             <Button
-              label="Accept draw"
+              label={g.acceptDraw}
               onPress={() => {
                 setDialog(null);
                 actions.agreeDraw();
               }}
             />
-            <Button label="Decline" variant="ghost" onPress={() => setDialog(null)} />
+            <Button label={g.decline} variant="ghost" onPress={() => setDialog(null)} />
           </>
         }
       />

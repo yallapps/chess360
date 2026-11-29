@@ -6,7 +6,9 @@ import { TIME_CONTROLS } from '@/domain/chess/clock';
 import { evaluatePosition, isValidFen, START_FEN } from '@/domain/chess/rules';
 import type { GameMode } from '@/domain/game/gameState';
 import { DIFFICULTY_LEVELS } from '@/engine/difficulty';
+import { levelDescription, levelName } from '@/features/game/describe';
 import { buildGameConfig } from '@/features/game/setup';
+import { useT } from '@/i18n';
 import { useGame } from '@/state/gameStore';
 import { useSettings, type ColorChoice } from '@/state/settingsStore';
 import { AppText } from '@/ui/components/AppText';
@@ -20,6 +22,8 @@ import { radius, spacing } from '@/ui/theme/tokens';
 export default function GameSetup() {
   const params = useLocalSearchParams<{ mode?: string }>();
   const { colors } = useTheme();
+  const t = useT();
+  const su = t.setup;
   const prefs = useSettings((s) => s.lastGame);
   const setLastGame = useSettings((s) => s.setLastGame);
   const [mode, setMode] = useState<GameMode>(params.mode === 'local' ? 'local' : 'computer');
@@ -31,7 +35,7 @@ export default function GameSetup() {
   const fenError = !fenCheck.ok
     ? fenCheck.error
     : fen && evaluatePosition([fen]).outcome
-      ? 'This position is already finished.'
+      ? su.finished
       : undefined;
 
   const start = () => {
@@ -42,22 +46,22 @@ export default function GameSetup() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <ScreenHeader title="New game" />
+      <ScreenHeader title={su.title} />
 
       <Segmented
-        label="Game mode"
+        label={su.mode}
         value={mode}
         onChange={setMode}
         options={[
-          { value: 'computer', label: 'vs Computer' },
-          { value: 'local', label: 'Pass & play' },
+          { value: 'computer', label: su.vsComputer },
+          { value: 'local', label: t.common.passAndPlay },
         ]}
       />
 
       {mode === 'computer' ? (
         <>
-          <SectionHeader title="Difficulty" />
-          <View style={styles.levels} accessibilityRole="radiogroup" accessibilityLabel="Difficulty">
+          <SectionHeader title={su.difficulty} />
+          <View style={styles.levels} accessibilityRole="radiogroup" accessibilityLabel={su.difficulty}>
             {DIFFICULTY_LEVELS.map((l) => {
               const selected = l.id === prefs.level;
               return (
@@ -66,16 +70,16 @@ export default function GameSetup() {
                   onPress={() => setLastGame({ level: l.id })}
                   accessibilityRole="radio"
                   accessibilityState={{ selected, checked: selected }}
-                  accessibilityLabel={`Level ${l.id}, ${l.name}. ${l.description}`}
+                  accessibilityLabel={su.levelLabel(l.id, levelName(l.id), levelDescription(l.id))}
                   style={[
                     styles.level,
                     { backgroundColor: colors.surface, borderColor: selected ? colors.primary : colors.border },
                   ]}
                 >
                   <AppText variant="overline" color={selected ? 'primary' : 'textFaint'}>
-                    Level {l.id}
+                    {su.level(l.id)}
                   </AppText>
-                  <AppText variant="bodyStrong">{l.name}</AppText>
+                  <AppText variant="bodyStrong">{levelName(l.id)}</AppText>
                   <View style={styles.meter}>
                     {DIFFICULTY_LEVELS.map((x) => (
                       <View
@@ -89,64 +93,64 @@ export default function GameSetup() {
             })}
           </View>
           <AppText variant="caption" color="textMuted">
-            {DIFFICULTY_LEVELS.find((l) => l.id === prefs.level)?.description} Levels are not calibrated to a rating yet.
+            {levelDescription(prefs.level)} {su.notCalibrated}
           </AppText>
 
-          <SectionHeader title="Play as" />
+          <SectionHeader title={su.playAs} />
           <Segmented<ColorChoice>
-            label="Play as"
+            label={su.playAs}
             value={prefs.colorChoice}
             onChange={(colorChoice) => setLastGame({ colorChoice })}
             options={[
-              { value: 'w', label: 'White' },
-              { value: 'random', label: 'Random' },
-              { value: 'b', label: 'Black' },
+              { value: 'w', label: t.common.white },
+              { value: 'random', label: su.random },
+              { value: 'b', label: t.common.black },
             ]}
           />
 
-          <SectionHeader title="Engine thinking time" />
+          <SectionHeader title={su.thinking} />
           <Segmented
-            label="Engine thinking time"
+            label={su.thinking}
             value={prefs.thinking}
             onChange={(thinking) => setLastGame({ thinking })}
             options={[
-              { value: 'fast', label: 'Fast' },
-              { value: 'normal', label: 'Normal' },
-              { value: 'deep', label: 'Deep' },
+              { value: 'fast', label: su.thinkingOptions.fast },
+              { value: 'normal', label: su.thinkingOptions.normal },
+              { value: 'deep', label: su.thinkingOptions.deep },
             ]}
           />
         </>
       ) : null}
 
-      <SectionHeader title="Time control" />
+      <SectionHeader title={su.timeControl} />
       <Segmented<string | null>
-        label="Time control"
+        label={su.timeControl}
         wrap
         value={prefs.timeControlId}
         onChange={(timeControlId) => setLastGame({ timeControlId })}
-        options={[{ value: null, label: 'Untimed' }, ...TIME_CONTROLS.map((t) => ({ value: t.id, label: t.label, accessibilityLabel: `${t.category} ${t.label}` }))]}
+        options={[{ value: null, label: t.common.untimed }, ...TIME_CONTROLS.map((tc) => ({ value: tc.id, label: tc.label, accessibilityLabel: `${t.timeCategory[tc.category]} ${tc.label}` }))]}
       />
 
       <Card>
         <View style={styles.switchRow}>
           <View style={styles.flex}>
-            <AppText variant="bodyStrong">Allow takebacks</AppText>
+            <AppText variant="bodyStrong">{su.takebacks}</AppText>
             <AppText variant="caption" color="textMuted">
-              Only in untimed games.
+              {su.takebacksHint}
             </AppText>
           </View>
           <Switch
             value={prefs.allowTakebacks}
             onValueChange={(allowTakebacks) => setLastGame({ allowTakebacks })}
             trackColor={{ true: colors.primary, false: colors.border }}
-            accessibilityLabel="Allow takebacks"
+            accessibilityLabel={su.takebacks}
           />
         </View>
       </Card>
 
       <Pressable onPress={() => setShowAdvanced((v) => !v)} accessibilityRole="button" style={styles.advancedToggle}>
         <AppText variant="caption" color="primary">
-          {showAdvanced ? 'Hide' : 'Start from a custom position (FEN)'}
+          {showAdvanced ? su.hideFen : su.showFen}
         </AppText>
       </Pressable>
       {showAdvanced ? (
@@ -159,7 +163,7 @@ export default function GameSetup() {
             autoCapitalize="none"
             autoCorrect={false}
             multiline
-            accessibilityLabel="Starting position in FEN"
+            accessibilityLabel={su.fenLabel}
             style={[styles.input, { color: colors.text, borderColor: fenError ? colors.danger : colors.border, backgroundColor: colors.surface }]}
           />
           {fenError ? (
@@ -170,7 +174,7 @@ export default function GameSetup() {
         </View>
       ) : null}
 
-      <Button label="Start game" icon="play" onPress={start} disabled={!!fenError} style={styles.cta} />
+      <Button label={su.start} icon="play" onPress={start} disabled={!!fenError} style={styles.cta} />
     </Screen>
   );
 }

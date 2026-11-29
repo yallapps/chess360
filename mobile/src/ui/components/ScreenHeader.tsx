@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 
+import { useT } from '@/i18n';
 import { useTheme } from '../theme/ThemeProvider';
 import { spacing } from '../theme/tokens';
 import { AppText } from './AppText';
@@ -16,10 +17,11 @@ interface ScreenHeaderProps {
 
 export function ScreenHeader({ title, subtitle, right, onBack }: ScreenHeaderProps) {
   const { colors } = useTheme();
+  const t = useT();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
   return (
     <View style={styles.row}>
-      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8} style={styles.back}>
+      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t.common.back} hitSlop={8} style={styles.back}>
         <Icon name="chevronLeft" color={colors.text} size={24} />
       </Pressable>
       <View style={styles.titles}>

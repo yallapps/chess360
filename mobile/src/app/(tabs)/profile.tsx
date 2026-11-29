@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { DIFFICULTY_LEVELS, getLevel } from '@/engine/difficulty';
+import { DIFFICULTY_LEVELS } from '@/engine/difficulty';
+import { levelName } from '@/features/game/describe';
+import { useT } from '@/i18n';
 import { computeStats, useHistory } from '@/state/historyStore';
 import { useSettings } from '@/state/settingsStore';
 import { AppText } from '@/ui/components/AppText';
@@ -13,6 +15,8 @@ import { radius, spacing } from '@/ui/theme/tokens';
 
 export default function Profile() {
   const { colors } = useTheme();
+  const t = useT();
+  const p = t.profile;
   const name = useSettings((s) => s.playerName);
   const games = useHistory((s) => s.games);
   const stats = computeStats(games);
@@ -28,29 +32,29 @@ export default function Profile() {
         <View style={styles.flex}>
           <AppText variant="title">{name}</AppText>
           <AppText variant="caption" color="textMuted">
-            Offline profile · stored on this device
+            {p.offline}
           </AppText>
         </View>
       </View>
 
       <View style={styles.grid}>
-        <Stat label="Games" value={String(stats.played)} />
-        <Stat label="Win rate" value={stats.played ? `${Math.round(stats.winRate * 100)}%` : '–'} />
-        <Stat label="Streak" value={String(stats.currentStreak)} hint={`Best ${stats.bestStreak}`} />
-        <Stat label="Top level beaten" value={stats.highestLevelBeaten ? getLevel(stats.highestLevelBeaten).name : '–'} />
+        <Stat label={p.games} value={String(stats.played)} />
+        <Stat label={p.winRate} value={stats.played ? `${Math.round(stats.winRate * 100)}%` : '–'} />
+        <Stat label={p.streak} value={String(stats.currentStreak)} hint={p.best(stats.bestStreak)} />
+        <Stat label={p.topLevel} value={stats.highestLevelBeaten ? levelName(stats.highestLevelBeaten) : '–'} />
       </View>
 
-      <SectionHeader title="Results by level" />
+      <SectionHeader title={p.byLevel} />
       <Card>
         {stats.byLevel.length === 0 ? (
-          <AppText color="textMuted">Play against Stockfish to build your statistics.</AppText>
+          <AppText color="textMuted">{p.noStats}</AppText>
         ) : (
           stats.byLevel.map((l) => {
             const total = l.wins + l.draws + l.losses;
             return (
-              <View key={l.level} style={styles.levelRow} accessibilityLabel={`${getLevel(l.level).name}: ${l.wins} wins, ${l.draws} draws, ${l.losses} losses`}>
+              <View key={l.level} style={styles.levelRow} accessibilityLabel={p.levelSummary(levelName(l.level), l.wins, l.draws, l.losses)}>
                 <AppText variant="bodyStrong" style={styles.levelName}>
-                  {getLevel(l.level).name}
+                  {levelName(l.level)}
                 </AppText>
                 <View style={[styles.track, { backgroundColor: colors.surfaceRaised }]}>
                   <View style={{ flex: l.wins, backgroundColor: colors.success }} />
@@ -65,25 +69,25 @@ export default function Profile() {
           })
         )}
         <AppText variant="caption" color="textFaint">
-          {DIFFICULTY_LEVELS.length} levels · W / D / L shown as green / grey / red
+          {p.legend(DIFFICULTY_LEVELS.length)}
         </AppText>
       </Card>
 
       <Card>
-        <ListRow icon="history" title="Game history" subtitle={`${games.length} saved games`} onPress={() => router.push('/games')} />
-        <ListRow icon="crown" title="Chess360 Premium" subtitle="Preview of upcoming features" onPress={() => router.push('/premium')} />
+        <ListRow icon="history" title={p.history} subtitle={p.savedGames(games.length)} onPress={() => router.push('/games')} />
+        <ListRow icon="crown" title={t.premium.header} subtitle={p.premiumHint} onPress={() => router.push('/premium')} />
       </Card>
 
       <Card style={styles.online}>
         <Icon name="users" color={colors.textMuted} />
         <View style={styles.flex}>
-          <AppText variant="bodyStrong">Online play & ratings</AppText>
+          <AppText variant="bodyStrong">{p.online}</AppText>
           <AppText variant="caption" color="textMuted">
-            Accounts, ratings and multiplayer are planned for a later phase. No data leaves your device today.
+            {p.onlineHint}
           </AppText>
         </View>
       </Card>
-      <Button label="New game" icon="play" onPress={() => router.push('/play/setup')} />
+      <Button label={t.common.newGame} icon="play" onPress={() => router.push('/play/setup')} />
     </Screen>
   );
 }

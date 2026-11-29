@@ -5,13 +5,13 @@ import { Share, StyleSheet, View } from 'react-native';
 import { replayUci } from '@/domain/chess/replay';
 import { findKing, opposite, parseUci, tryMove } from '@/domain/chess/rules';
 import type { Color } from '@/domain/chess/types';
-import { getLevel } from '@/engine/difficulty';
-import { classifyMove, type MoveQuality } from '@/features/analysis/classify';
+import { useT } from '@/i18n';
+import { classifyMove } from '@/features/analysis/classify';
 import { EvalBar } from '@/features/analysis/EvalBar';
 import { useGameAnalysis } from '@/features/analysis/useGameAnalysis';
 import { ChessBoard } from '@/features/board/ChessBoard';
 import { useBoardSize } from '@/features/board/useBoardSize';
-import { describeReason } from '@/features/game/describe';
+import { colorName, describeReason, levelName } from '@/features/game/describe';
 import { MoveList } from '@/features/game/MoveList';
 import { useHistory } from '@/state/historyStore';
 import { useSettings } from '@/state/settingsStore';
@@ -23,19 +23,14 @@ import { Card, Screen, StateView } from '@/ui/components/Surface';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { spacing } from '@/ui/theme/tokens';
 
-const QUALITY_LABEL: Record<MoveQuality, string> = {
-  best: 'Best move',
-  good: 'Good move',
-  inaccuracy: 'Inaccuracy',
-  mistake: 'Mistake',
-  blunder: 'Blunder',
-};
 
 export default function GameReview() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const archived = useHistory((s) => s.games.find((g) => g.id === id));
   const settings = useSettings();
   const { colors } = useTheme();
+  const t = useT();
+  const rv = t.review;
   const boardSize = useBoardSize(380);
 
   const replay = useMemo(() => {
@@ -65,8 +60,8 @@ export default function GameReview() {
   if (!archived || !replay) {
     return (
       <Screen edges={['top', 'bottom']}>
-        <ScreenHeader title="Game not found" />
-        <StateView icon="search" title="This game is no longer available" message="It may have been deleted from your history." />
+        <ScreenHeader title={rv.notFound} />
+        <StateView icon="search" title={rv.unavailable} message={rv.unavailableHint} />
       </Screen>
     );
   }
@@ -93,13 +88,13 @@ export default function GameReview() {
   };
 
   const exportPgn = () => {
-    Share.share({ message: archived.pgn, title: 'Chess360 game (PGN)' }).catch((e: unknown) => {
+    Share.share({ message: archived.pgn, title: rv.shareTitle }).catch((e: unknown) => {
       console.warn('[share]', e);
     });
   };
 
   const title =
-    archived.mode === 'computer' ? `vs Stockfish · ${getLevel(archived.level).name}` : 'Pass & play';
+    archived.mode === 'computer' ? t.common.vsStockfish(levelName(archived.level)) : t.common.passAndPlay;
   const isRunning = analysis.state.phase === 'running';
 
   return (
@@ -116,7 +111,7 @@ export default function GameReview() {
 
       {replay.error ? (
         <AppText color="danger" accessibilityRole="alert">
-          This record is damaged: {replay.error}
+          {rv.damaged(replay.error)}
         </AppText>
       ) : null}
 
@@ -138,18 +133,18 @@ export default function GameReview() {
       </View>
 
       <View style={styles.nav}>
-        <IconButton icon="chevronsLeft" label="Start" onPress={() => setPly(-1)} disabled={ply < 0} />
-        <IconButton icon="chevronLeft" label="Back" onPress={() => setPly((p) => Math.max(-1, p - 1))} disabled={ply < 0} />
-        <IconButton icon="flip" label="Flip" onPress={() => setFlipped((f) => !f)} />
+        <IconButton icon="chevronsLeft" label={rv.start} onPress={() => setPly(-1)} disabled={ply < 0} />
+        <IconButton icon="chevronLeft" label={t.common.back} onPress={() => setPly((p) => Math.max(-1, p - 1))} disabled={ply < 0} />
+        <IconButton icon="flip" label={t.common.flip} onPress={() => setFlipped((f) => !f)} />
         <IconButton
           icon="chevronRight"
-          label="Next"
+          label={rv.next}
           onPress={() => setPly((p) => Math.min(replay.moves.length - 1, p + 1))}
           disabled={ply >= replay.moves.length - 1}
         />
         <IconButton
           icon="chevronsRight"
-          label="End"
+          label={rv.end}
           onPress={() => setPly(replay.moves.length - 1)}
           disabled={ply >= replay.moves.length - 1}
         />
@@ -166,26 +161,26 @@ export default function GameReview() {
       <Card>
         {analysis.state.phase === 'idle' ? (
           <>
-            <AppText variant="heading">Engine analysis</AppText>
+            <AppText variant="heading">{rv.analysis}</AppText>
             <AppText color="textMuted">
-              Stockfish evaluates every position and flags inaccuracies, mistakes and blunders. Runs on your device.
+              {rv.analysisHint}
             </AppText>
-            <Button label="Analyze game" icon="search" onPress={analysis.start} disabled={!analysis.engineReady || fens.length < 2} />
+            <Button label={rv.analyze} icon="search" onPress={analysis.start} disabled={!analysis.engineReady || fens.length < 2} />
           </>
         ) : analysis.state.phase === 'error' ? (
           <>
-            <AppText color="danger">Analysis failed: {analysis.state.message}</AppText>
-            <Button label="Try again" variant="secondary" onPress={analysis.start} />
+            <AppText color="danger">{rv.failed(analysis.state.message)}</AppText>
+            <Button label={rv.retry} variant="secondary" onPress={analysis.start} />
           </>
         ) : (
           <>
             <View style={styles.qualityRow}>
               {quality ? (
                 <AppText variant="heading" color={quality === 'blunder' || quality === 'mistake' ? 'danger' : quality === 'inaccuracy' ? 'warning' : 'success'}>
-                  {move?.san} · {QUALITY_LABEL[quality]}
+                  {move?.san} · {rv.quality[quality]}
                 </AppText>
               ) : (
-                <AppText variant="heading">{ply < 0 ? 'Starting position' : move?.san}</AppText>
+                <AppText variant="heading">{ply < 0 ? rv.startingPosition : move?.san}</AppText>
               )}
               {isRunning ? (
                 <AppText variant="caption" color="textMuted">
@@ -195,14 +190,14 @@ export default function GameReview() {
             </View>
             {preferredSan ? (
               <AppText color="textMuted">
-                Engine preferred <AppText variant="bodyStrong">{preferredSan}</AppText>
+                {rv.preferred} <AppText variant="bodyStrong">{preferredSan}</AppText>
               </AppText>
             ) : null}
             {bestSan ? (
               <View style={styles.qualityRow}>
                 <Icon name="sparkle" color={colors.primary} size={18} />
                 <AppText color="textMuted" style={styles.flex}>
-                  Best next move: <AppText variant="bodyStrong">{bestSan}</AppText>
+                  {rv.bestNext} <AppText variant="bodyStrong">{bestSan}</AppText>
                 </AppText>
               </View>
             ) : null}
@@ -210,16 +205,16 @@ export default function GameReview() {
               const k = counts(c);
               return (
                 <AppText key={c} variant="caption" color="textMuted">
-                  {c === 'w' ? 'White' : 'Black'}: {k.inaccuracy} inaccuracies · {k.mistake} mistakes · {k.blunder} blunders
+                  {rv.counts(colorName(c), k.inaccuracy, k.mistake, k.blunder)}
                 </AppText>
               );
             })}
-            {isRunning ? <Button label="Stop analysis" variant="ghost" compact onPress={analysis.cancel} /> : null}
+            {isRunning ? <Button label={rv.stop} variant="ghost" compact onPress={analysis.cancel} /> : null}
           </>
         )}
       </Card>
 
-      <Button label="Back to games" variant="ghost" onPress={() => router.replace('/games')} />
+      <Button label={rv.backToGames} variant="ghost" onPress={() => router.replace('/games')} />
     </Screen>
   );
 }

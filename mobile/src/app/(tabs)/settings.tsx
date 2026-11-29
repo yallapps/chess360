@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { ChessBoard } from '@/features/board/ChessBoard';
 import { PIECE_SETS } from '@/features/board/pieces/Piece';
+import { LANGUAGE_NAMES, useT, type LanguagePreference } from '@/i18n';
 import { useHistory } from '@/state/historyStore';
 import { useSettings, type PieceSetId, type ThemePreference } from '@/state/settingsStore';
 import { AppText } from '@/ui/components/AppText';
@@ -18,6 +19,8 @@ const PREVIEW_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQ
 
 export default function Settings() {
   const { colors } = useTheme();
+  const t = useT();
+  const st = t.settings;
   const s = useSettings();
   const clearHistory = useHistory((h) => h.clear);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -39,7 +42,7 @@ export default function Settings() {
   return (
     <Screen>
       <AppText variant="title" accessibilityRole="header" style={styles.title}>
-        Settings
+        {st.title}
       </AppText>
 
       <View style={styles.preview}>
@@ -56,88 +59,97 @@ export default function Settings() {
         />
       </View>
 
-      <SectionHeader title="Appearance" />
+      <SectionHeader title={st.appearance} />
+      <Segmented<LanguagePreference>
+        label={st.language}
+        value={s.language}
+        onChange={(language) => s.set({ language })}
+        options={[
+          { value: 'system', label: st.themes.system },
+          { value: 'en', label: LANGUAGE_NAMES.en },
+          { value: 'fr', label: LANGUAGE_NAMES.fr },
+        ]}
+      />
       <Segmented<ThemePreference>
-        label="App theme"
+        label={st.appTheme}
         value={s.theme}
         onChange={(theme) => s.set({ theme })}
         options={[
-          { value: 'system', label: 'System' },
-          { value: 'dark', label: 'Dark' },
-          { value: 'light', label: 'Light' },
+          { value: 'system', label: st.themes.system },
+          { value: 'dark', label: st.themes.dark },
+          { value: 'light', label: st.themes.light },
         ]}
       />
 
-      <View style={styles.swatches} accessibilityRole="radiogroup" accessibilityLabel="Board theme">
-        {BOARD_THEMES.map((t) => {
-          const selected = t.id === s.boardThemeId;
+      <View style={styles.swatches} accessibilityRole="radiogroup" accessibilityLabel={st.boardTheme}>
+        {BOARD_THEMES.map((theme) => {
+          const selected = theme.id === s.boardThemeId;
           return (
             <Pressable
-              key={t.id}
-              onPress={() => s.set({ boardThemeId: t.id })}
+              key={theme.id}
+              onPress={() => s.set({ boardThemeId: theme.id })}
               accessibilityRole="radio"
-              accessibilityLabel={`${t.name} board`}
+              accessibilityLabel={st.boardThemeItem(theme.name)}
               accessibilityState={{ selected, checked: selected }}
               style={[styles.swatch, { borderColor: selected ? colors.primary : colors.border }]}
             >
               <View style={styles.swatchSquares}>
-                <View style={[styles.sq, { backgroundColor: t.light }]} />
-                <View style={[styles.sq, { backgroundColor: t.dark }]} />
-                <View style={[styles.sq, { backgroundColor: t.dark }]} />
-                <View style={[styles.sq, { backgroundColor: t.light }]} />
+                <View style={[styles.sq, { backgroundColor: theme.light }]} />
+                <View style={[styles.sq, { backgroundColor: theme.dark }]} />
+                <View style={[styles.sq, { backgroundColor: theme.dark }]} />
+                <View style={[styles.sq, { backgroundColor: theme.light }]} />
               </View>
-              <AppText variant="caption">{t.name}</AppText>
+              <AppText variant="caption">{theme.name}</AppText>
             </Pressable>
           );
         })}
       </View>
 
       <Segmented<PieceSetId>
-        label="Piece style"
+        label={st.pieceStyle}
         value={s.pieceSet}
         onChange={(pieceSet) => s.set({ pieceSet })}
-        options={(Object.keys(PIECE_SETS) as PieceSetId[]).map((id) => ({ value: id, label: PIECE_SETS[id].name }))}
+        options={(Object.keys(PIECE_SETS) as PieceSetId[]).map((id) => ({ value: id, label: t.pieces.sets[id] }))}
       />
 
-      <SectionHeader title="Board" />
+      <SectionHeader title={st.board} />
       <Card>
-        {toggle('Coordinates', s.showCoordinates, (showCoordinates) => s.set({ showCoordinates }))}
-        {toggle('Legal move hints', s.showLegalMoves, (showLegalMoves) => s.set({ showLegalMoves }))}
-        {toggle('Piece animations', s.animations, (animations) => s.set({ animations }))}
-        {toggle('Haptic feedback', s.haptics, (haptics) => s.set({ haptics }), 'On supported devices')}
+        {toggle(st.coordinates, s.showCoordinates, (showCoordinates) => s.set({ showCoordinates }))}
+        {toggle(st.legalMoves, s.showLegalMoves, (showLegalMoves) => s.set({ showLegalMoves }))}
+        {toggle(st.animations, s.animations, (animations) => s.set({ animations }))}
+        {toggle(st.haptics, s.haptics, (haptics) => s.set({ haptics }), st.hapticsHint)}
       </Card>
 
-      <SectionHeader title="Data" />
+      <SectionHeader title={st.data} />
       <Card>
-        <AppText color="textMuted">All games and settings are stored only on this device.</AppText>
-        <Button label="Delete game history" variant="danger" icon="trash" onPress={() => setConfirmClear(true)} />
+        <AppText color="textMuted">{st.dataHint}</AppText>
+        <Button label={st.deleteHistory} variant="danger" icon="trash" onPress={() => setConfirmClear(true)} />
       </Card>
 
-      <SectionHeader title="About" />
+      <SectionHeader title={st.about} />
       <Card>
         <AppText variant="bodyStrong">Chess360 {Constants.expoConfig?.version ?? ''}</AppText>
         <AppText variant="caption" color="textMuted">
-          Engine: Stockfish 19 (Stockfish.js lite build), licensed under the GNU GPL v3. Classic pieces by Colin M.L. Burnett (BSD).
-          Chess rules by chess.js (BSD-2-Clause).
+          {st.credits}
         </AppText>
       </Card>
 
       <Dialog
         visible={confirmClear}
-        title="Delete all saved games?"
-        message="This cannot be undone. Your statistics will be reset."
+        title={st.confirmTitle}
+        message={st.confirmMessage}
         onDismiss={() => setConfirmClear(false)}
         actions={
           <>
             <Button
-              label="Delete"
+              label={st.delete}
               variant="danger"
               onPress={() => {
                 clearHistory();
                 setConfirmClear(false);
               }}
             />
-            <Button label="Cancel" variant="ghost" onPress={() => setConfirmClear(false)} />
+            <Button label={t.common.cancel} variant="ghost" onPress={() => setConfirmClear(false)} />
           </>
         }
       />

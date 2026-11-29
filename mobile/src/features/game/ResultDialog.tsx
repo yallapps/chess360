@@ -7,6 +7,7 @@ import { Dialog } from '@/ui/components/Dialog';
 import { Icon } from '@/ui/components/Icon';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { radius, spacing } from '@/ui/theme/tokens';
+import { useT } from '@/i18n';
 import { describeOutcome, describeReason } from './describe';
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
 
 export function ResultDialog({ game, visible, onClose, onRematch }: Props) {
   const { colors } = useTheme();
+  const t = useT();
   const { outcome, config } = game;
   if (!outcome) return null;
 
@@ -25,17 +27,17 @@ export function ResultDialog({ game, visible, onClose, onRematch }: Props) {
   let tone: 'success' | 'danger' | 'accent';
   if (config.mode === 'computer') {
     if (outcome.winner === null) {
-      title = 'Draw';
+      title = t.outcome.draw;
       tone = 'accent';
     } else if (outcome.winner === config.playerColor) {
-      title = 'You won!';
+      title = t.result.youWon;
       tone = 'success';
     } else {
-      title = 'Stockfish wins';
+      title = t.result.stockfishWins;
       tone = 'danger';
     }
   } else {
-    title = outcome.winner === null ? 'Draw' : outcome.winner === 'w' ? 'White wins' : 'Black wins';
+    title = outcome.winner === null ? t.outcome.draw : outcome.winner === 'w' ? t.outcome.whiteWins : t.outcome.blackWins;
     tone = outcome.winner === null ? 'accent' : 'success';
   }
 
@@ -50,9 +52,9 @@ export function ResultDialog({ game, visible, onClose, onRematch }: Props) {
       onDismiss={onClose}
       actions={
         <>
-          <Button label="Rematch" icon="refresh" onPress={onRematch} />
+          <Button label={t.result.rematch} icon="refresh" onPress={onRematch} />
           <Button
-            label="Review game"
+            label={t.result.reviewGame}
             icon="search"
             variant="secondary"
             onPress={() => {
@@ -60,7 +62,7 @@ export function ResultDialog({ game, visible, onClose, onRematch }: Props) {
               router.push(`/games/${game.id}`);
             }}
           />
-          <Button label="View board" variant="ghost" onPress={onClose} />
+          <Button label={t.result.viewBoard} variant="ghost" onPress={onClose} />
         </>
       }
     >

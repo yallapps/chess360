@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { AppText } from '@/ui/components/AppText';
 import { Icon, type IconName } from '@/ui/components/Icon';
 import { ScreenHeader } from '@/ui/components/ScreenHeader';
@@ -7,11 +8,7 @@ import { Badge, Card, Screen } from '@/ui/components/Surface';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { spacing } from '@/ui/theme/tokens';
 
-const FEATURES: { icon: IconName; title: string; body: string }[] = [
-  { icon: 'search', title: 'Deep analysis', body: 'Stronger, deeper engine reviews with best-line explanations.' },
-  { icon: 'puzzle', title: 'Unlimited training', body: 'Unlimited puzzles and the complete lesson library.' },
-  { icon: 'chart', title: 'Advanced statistics', body: 'Opening reports and progress over time.' },
-];
+const FEATURE_ICONS: IconName[] = ['search', 'puzzle', 'chart'];
 
 /**
  * Premium preview. No purchase flow exists yet: payments will only be added
@@ -19,22 +16,23 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
  */
 export default function Premium() {
   const { colors } = useTheme();
+  const t = useT();
   return (
     <Screen edges={['top', 'bottom']}>
-      <ScreenHeader title="Chess360 Premium" />
+      <ScreenHeader title={t.premium.header} />
       <View style={styles.hero}>
         <Icon name="crown" color={colors.accent} size={48} />
         <AppText variant="display" align="center">
           Premium
         </AppText>
-        <Badge label="Not available yet" tone="warning" />
+        <Badge label={t.premium.notAvailable} tone="warning" />
         <AppText color="textMuted" align="center">
-          Everything you can do today is free. These are the features we plan to offer later.
+          {t.premium.intro}
         </AppText>
       </View>
-      {FEATURES.map((f) => (
+      {t.premium.features.map((f, i) => (
         <Card key={f.title} style={styles.row}>
-          <Icon name={f.icon} color={colors.primary} size={26} />
+          <Icon name={FEATURE_ICONS[i] ?? 'sparkle'} color={colors.primary} size={26} />
           <View style={styles.flex}>
             <AppText variant="bodyStrong">{f.title}</AppText>
             <AppText variant="caption" color="textMuted">

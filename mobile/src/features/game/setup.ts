@@ -1,10 +1,12 @@
 import { TIME_CONTROLS } from '@/domain/chess/clock';
 import { START_FEN } from '@/domain/chess/rules';
 import type { GameConfig, GameMode } from '@/domain/game/gameState';
+import { getMessages } from '@/i18n';
 import type { GamePreferences } from '@/state/settingsStore';
 
+/** Display label (localized "Untimed"). The stored config keeps the English key. */
 export function timeControlLabel(id: string | null): string {
-  return TIME_CONTROLS.find((t) => t.id === id)?.label ?? 'Untimed';
+  return TIME_CONTROLS.find((t) => t.id === id)?.label ?? getMessages().common.untimed;
 }
 
 /** Turns the saved game preferences into a concrete configuration (resolving "random" side). */

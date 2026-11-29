@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
 import { AppText } from '@/ui/components/AppText';
+import { useT } from '@/i18n';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { radius, spacing } from '@/ui/theme/tokens';
 
@@ -19,6 +20,7 @@ interface MoveListProps {
 /** Horizontally scrolling move list in standard "1. e4 e5" notation. */
 export function MoveList({ sans, activePly, startMoveNumber = 1, startsWithBlack = false, onSelectPly }: MoveListProps) {
   const { colors } = useTheme();
+  const t = useT();
   const ref = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function MoveList({ sans, activePly, startMoveNumber = 1, startsWithBlack
     return (
       <View style={[styles.empty, { borderColor: colors.border }]}>
         <AppText variant="caption" color="textFaint">
-          Moves will appear here
+          {t.game.noMoves}
         </AppText>
       </View>
     );
@@ -42,7 +44,7 @@ export function MoveList({ sans, activePly, startMoveNumber = 1, startsWithBlack
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.content}
-      accessibilityLabel="Move history"
+      accessibilityLabel={t.game.moveHistory}
     >
       {sans.map((san, i) => {
         const absolute = i + offset;
@@ -60,7 +62,7 @@ export function MoveList({ sans, activePly, startMoveNumber = 1, startsWithBlack
               disabled={!onSelectPly}
               onPress={() => onSelectPly?.(i)}
               accessibilityRole={onSelectPly ? 'button' : 'text'}
-              accessibilityLabel={`Move ${moveNo} ${white ? 'white' : 'black'} ${san}`}
+              accessibilityLabel={t.game.moveLabel(moveNo, white ? 'w' : 'b', san)}
               style={[styles.san, active && { backgroundColor: colors.surfaceRaised, borderColor: colors.primary }]}
             >
               <AppText variant="bodyStrong" style={{ color: active ? colors.primary : colors.text }}>

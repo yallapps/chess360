@@ -1,3 +1,4 @@
+import { getMessages } from '@/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { evaluatePosition, turnOf } from '@/domain/chess/rules';
@@ -34,7 +35,7 @@ export function useGameAnalysis(fens: readonly string[]) {
 
   const start = useCallback(async () => {
     if (!client || status !== 'ready') {
-      setState({ phase: 'error', message: 'The engine is not ready yet. Try again in a moment.' });
+      setState({ phase: 'error', message: getMessages().review.notReady });
       return;
     }
     controller.current?.abort();

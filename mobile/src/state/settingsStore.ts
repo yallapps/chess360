@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 
 import type { ThinkingTime } from '@/engine/difficulty';
 import type { Color } from '@/domain/chess/types';
+import type { LanguagePreference } from '@/i18n';
 import { appStorage } from './storage';
 
 export type ThemePreference = 'system' | 'dark' | 'light';
@@ -19,6 +20,7 @@ export interface GamePreferences {
 
 export interface SettingsState {
   hasOnboarded: boolean;
+  language: LanguagePreference;
   playerName: string;
   theme: ThemePreference;
   boardThemeId: string;
@@ -36,6 +38,7 @@ export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
       hasOnboarded: false,
+      language: 'system',
       playerName: 'Player',
       theme: 'system',
       boardThemeId: 'nebula',

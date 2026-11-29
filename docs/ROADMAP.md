@@ -63,6 +63,6 @@ online play. No network calls are made by the app.
    against rated engines (e.g. cutechess-cli) to publish honest strength estimates.
 4. Engine draw-offer policy is heuristic (accepts when its own eval ≤ −1.5 or level after move 30).
 5. No sound effects yet (would add `expo-audio` + licensed sounds).
-6. UI strings are English only; i18n (including French) to add before launch.
+6. ~~UI strings are English only~~ — done: English + French (`src/i18n/`, typed catalogs). chess.js error messages and PGN headers stay English.
 7. Phase 5: puzzle set (Lichess puzzle database is CC0) verified with Stockfish; lesson content.
 8. Git: `create-expo-app` initialised a repository inside `mobile/`. Move it to the root before adding `backend/`.

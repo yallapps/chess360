@@ -7,6 +7,7 @@ import type { PieceSetId } from '@/state/settingsStore';
 import { Piece } from '@/features/board/pieces/Piece';
 import { AppText } from '@/ui/components/AppText';
 import { Icon, type IconName } from '@/ui/components/Icon';
+import { useT } from '@/i18n';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { radius, spacing } from '@/ui/theme/tokens';
 
@@ -27,6 +28,7 @@ interface PlayerBarProps {
 export function PlayerBar(props: PlayerBarProps) {
   const { name, subtitle, icon, color, captured, advantage, pieceSet, clock, active, thinking } = props;
   const { colors } = useTheme();
+  const t = useT();
   const capturedColor: Color = color === 'w' ? 'b' : 'w';
 
   return (
@@ -41,7 +43,7 @@ export function PlayerBar(props: PlayerBarProps) {
           </AppText>
           {thinking ? (
             <AppText variant="caption" color="accent">
-              thinking…
+              {t.game.thinkingShort}
             </AppText>
           ) : subtitle ? (
             <AppText variant="caption" color="textMuted" numberOfLines={1}>
@@ -49,7 +51,7 @@ export function PlayerBar(props: PlayerBarProps) {
             </AppText>
           ) : null}
         </View>
-        <View style={styles.captured} accessibilityLabel={`${captured.length} pieces captured${advantage ? `, plus ${advantage}` : ''}`}>
+        <View style={styles.captured} accessibilityLabel={t.game.captured(captured.length, advantage)}>
           {captured.map((p, i) => (
             <View key={`${p}${i}`} style={styles.capturedPiece}>
               <Piece color={capturedColor} type={p} size={18} set={pieceSet} />
@@ -70,6 +72,7 @@ export function PlayerBar(props: PlayerBarProps) {
 /** Re-renders itself only, ~10 times per second while running. */
 function LiveClock({ clock, color, name }: { clock: ClockState; color: Color; name: string }) {
   const { colors } = useTheme();
+  const t = useT();
   const running = clock.running === color;
   const [now, setNow] = useState(() => Date.now());
 
@@ -85,7 +88,7 @@ function LiveClock({ clock, color, name }: { clock: ClockState; color: Color; na
   return (
     <View
       accessibilityRole="timer"
-      accessibilityLabel={`${name} clock ${text}`}
+      accessibilityLabel={t.game.clock(name, text)}
       style={[
         styles.clock,
         {

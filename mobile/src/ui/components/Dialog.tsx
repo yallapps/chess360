@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { useTheme } from '../theme/ThemeProvider';
 import { radius, spacing } from '../theme/tokens';
 import { AppText } from './AppText';
@@ -18,6 +19,7 @@ interface DialogProps {
 /** Cross-platform modal dialog (Alert.alert has no reliable web implementation). */
 export function Dialog({ visible, title, message, children, onDismiss, actions }: DialogProps) {
   const { colors } = useTheme();
+  const t = useT();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss} statusBarTranslucent>
       <View style={styles.root}>
@@ -25,7 +27,7 @@ export function Dialog({ visible, title, message, children, onDismiss, actions }
           style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
           onPress={onDismiss}
           accessibilityRole="button"
-          accessibilityLabel="Close dialog"
+          accessibilityLabel={t.common.closeDialog}
         />
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityViewIsModal>
           <AppText variant="title" accessibilityRole="header">
