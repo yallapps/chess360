@@ -208,6 +208,10 @@ npx eas-cli@latest build --profile development --platform android
 | RNTL 14 : `render` et `fireEvent.press` sont asynchrones | `await render(...)`, `await fireEvent.press(...)` |
 | Installation sous Windows : devDependencies mal placées, conflit peer `react-dom` | Installer `react-dom@19.3.0` + `react-native-web`, puis les paquets de test avec `--save-dev` |
 | Wikimedia renvoie des pages de limitation au lieu des SVG | Téléchargements espacés (script `import-classic-pieces.mjs`) |
+| Build Android Windows : `ninja: Filename longer than 260 characters` (gesture-handler, chemin de 336 car.) | `subst` ne suffit pas (Gradle résout le vrai chemin). Installer `cmake;3.31.6` (ninja 1.12, chemins longs) et mettre `cmake.dir=C:/Users/<user>/AppData/Local/Android/Sdk/cmake/3.31.6` dans `android/local.properties` (à refaire après chaque `expo prebuild --clean`). `LongPathsEnabled=1` est déjà actif |
+| Build Android : timeout au téléchargement de Gradle | `networkTimeout=120000` dans `android/gradle/wrapper/gradle-wrapper.properties` |
+| Build Android : JDK absent | Microsoft OpenJDK 17 (`winget install Microsoft.OpenJDK.17`), `JAVA_HOME` à définir dans le shell |
+| Build lent (~50 min pour 4 ABI) | `./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a` (~4 min ensuite) |
 
 ## 10. Pour reprendre
 
