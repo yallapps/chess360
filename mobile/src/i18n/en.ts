@@ -251,7 +251,7 @@ const en = {
     preferred: 'Engine preferred',
     bestNext: 'Best next move:',
     counts: (color: string, i: number, m: number, b: number) =>
-      `${color}: ${i} inaccuracies · ${m} mistakes · ${b} blunders`,
+      `${color}: ${i} ${i === 1 ? 'inaccuracy' : 'inaccuracies'} · ${m} ${m === 1 ? 'mistake' : 'mistakes'} · ${b} ${b === 1 ? 'blunder' : 'blunders'}`,
     stop: 'Stop analysis',
     backToGames: 'Back to games',
     evaluation: (label: string) => `Evaluation ${label}`,

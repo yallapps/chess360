@@ -254,7 +254,9 @@ const fr: Messages = {
     startingPosition: 'Position de départ',
     preferred: 'Le moteur préférait',
     bestNext: 'Meilleur coup suivant :',
-    counts: (color, i, m, b) => `${color} : ${i} imprécisions · ${m} erreurs · ${b} gaffes`,
+    // En français, 0 et 1 sont au singulier.
+    counts: (color, i, m, b) =>
+      `${color} : ${i} ${i > 1 ? 'imprécisions' : 'imprécision'} · ${m} ${m > 1 ? 'erreurs' : 'erreur'} · ${b} ${b > 1 ? 'gaffes' : 'gaffe'}`,
     stop: "Arrêter l'analyse",
     backToGames: 'Retour aux parties',
     evaluation: (label) => `Évaluation ${label}`,
