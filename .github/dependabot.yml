@@ -17,6 +17,10 @@ updates:
       - dependency-name: "react-dom"
       - dependency-name: "react-native*"
       - dependency-name: "@react-native*"
+      # Major versions are planned upgrades, done by hand with their migration notes: Dependabot only proposes
+      # minor and patch updates. Vulnerability alerts still show in the Security tab.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
