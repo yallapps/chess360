@@ -1,0 +1,27 @@
+# Dependency updates (Dependabot): one grouped pull request per ecosystem and month.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Expo SDK and React Native packages move together, with `npx expo install --fix` at SDK upgrades: bumping
+      # them one by one breaks the native build. Vulnerability alerts for them still show in the Security tab.
+      - dependency-name: "*expo*"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native*"
+      - dependency-name: "@react-native*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
